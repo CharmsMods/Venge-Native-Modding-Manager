@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venge Mod Editor</title>
+  <meta
+    name="description"
+    content="Download hub for the Venge Mod Editor desktop app."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Sora:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <div class="background-layer" aria-hidden="true"></div>
+    <div class="background-vignette" aria-hidden="true"></div>
+
+    <main class="hero-layout">
+      <section class="brand-column" aria-label="Brand">
+        <div class="brand-lockup">
+          <img
+            class="brand-logo"
+            src="./Venge-Logo.png"
+            alt="Venge logo"
+          />
+          <div class="brand-copy">
+            <p class="eyebrow">Desktop Modding</p>
+            <h1>Venge Mod Editor</h1>
+            <p class="lede">
+              A focused Windows editor for texture, audio, and grouped map modding
+              workflows built specifically around the Venge client.
+            </p>
+          </div>
+        </div>
+
+        <div class="brand-notes">
+          <div class="note-chip">Client-first workflow</div>
+          <div class="note-chip">Grouped texture tools</div>
+          <div class="note-chip">Safe clean-load deploys</div>
+        </div>
+      </section>
+
+      <section class="download-column" aria-label="Download">
+        <div class="download-card">
+          <p class="panel-label">Latest Desktop Build</p>
+          <h2 id="release-title">Release Pending</h2>
+          <p id="release-description" class="panel-copy">
+            The download button is already wired for GitHub Releases. When you
+            decide the build is ready, drop the release asset URL into
+            <code>config.js</code> and the page will start serving it.
+          </p>
+
+          <div class="download-stack">
+            <a
+              id="download-button"
+              class="download-button is-disabled"
+              href="#"
+              aria-disabled="true"
+            >
+              <span class="download-button__glow" aria-hidden="true"></span>
+              <span class="download-button__label">Download</span>
+            </a>
+            <p class="download-caption">mod editor</p>
+          </div>
+
+          <div class="meta-row">
+            <div class="meta-block">
+              <span class="meta-label">Delivery</span>
+              <span id="delivery-value" class="meta-value">GitHub Releases</span>
+            </div>
+            <div class="meta-block">
+              <span class="meta-label">Asset</span>
+              <span id="asset-value" class="meta-value">VengeModManager.exe</span>
+            </div>
+          </div>
+
+          <p id="status-message" class="status-message">
+            No public release is linked yet.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

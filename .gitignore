@@ -1,0 +1,38 @@
+# Build output
+/build/
+/runtime/
+
+# Local generated/reference scratch folders
+/easy_modding_refs/
+
+# Editor and OS noise
+/.vs/
+/.vscode/
+/.idea/
+Thumbs.db
+Desktop.ini
+
+# Local app state
+/imgui.ini
+
+# Generic binary/artifact noise
+*.obj
+*.o
+*.pdb
+*.ilk
+*.idb
+*.lib
+*.exp
+*.dll
+*.exe
+*.cache
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# CMake/Ninja local files if created outside /build
+CMakeUserPresets.json
+.cmake/
