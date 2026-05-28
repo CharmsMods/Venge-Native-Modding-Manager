@@ -72,6 +72,9 @@ set(VMM_GENERATED_ROOT "${CMAKE_BINARY_DIR}/generated")
 set(VMM_TEXTURE_PACK_FILE "${VMM_GENERATED_ROOT}/base_textures.pack")
 set(VMM_TEXTURE_INDEX_FILE "${VMM_GENERATED_ROOT}/base_textures.index.json")
 set(VMM_TEXTURE_STATE_FILE "${VMM_GENERATED_ROOT}/base_textures.state.json")
+set(VMM_AUDIO_PACK_FILE "${VMM_GENERATED_ROOT}/base_audio.pack")
+set(VMM_AUDIO_INDEX_FILE "${VMM_GENERATED_ROOT}/base_audio.index.json")
+set(VMM_AUDIO_STATE_FILE "${VMM_GENERATED_ROOT}/base_audio.state.json")
 set(VMM_EASY_MODDING_REFS_PACK_FILE "${VMM_GENERATED_ROOT}/easy_modding_refs.pack")
 set(VMM_EASY_MODDING_REFS_INDEX_FILE "${VMM_GENERATED_ROOT}/easy_modding_refs.index.json")
 set(VMM_RC_FILE "${VMM_GENERATED_ROOT}/embedded_assets.rc")
@@ -104,6 +107,22 @@ add_custom_target(generate_texture_pack ALL
 
 add_dependencies(generate_texture_pack generate_catalog)
 
+add_custom_target(generate_audio_pack ALL
+  COMMAND ${CMAKE_COMMAND} -E make_directory "${VMM_GENERATED_ROOT}"
+  COMMAND ${Python3_EXECUTABLE}
+    "${CMAKE_SOURCE_DIR}/tools/catalog/build_audio_pack.py"
+    --runtime-root "${VMM_RUNTIME_ROOT}"
+    --output-dir "${VMM_GENERATED_ROOT}"
+  BYPRODUCTS
+    "${VMM_AUDIO_PACK_FILE}"
+    "${VMM_AUDIO_INDEX_FILE}"
+    "${VMM_AUDIO_STATE_FILE}"
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  COMMENT "Building embedded base audio pack"
+)
+
+add_dependencies(generate_audio_pack generate_catalog)
+
 add_custom_target(generate_easy_modding_refs ALL
   COMMAND ${CMAKE_COMMAND} -E make_directory "${VMM_GENERATED_ROOT}"
   COMMAND ${Python3_EXECUTABLE}
@@ -135,6 +154,7 @@ add_executable(VengeModManager WIN32
 )
 
 add_dependencies(VengeModManager generate_easy_modding_refs)
+add_dependencies(VengeModManager generate_audio_pack)
 
 set_target_properties(VengeModManager PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

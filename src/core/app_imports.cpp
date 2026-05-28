@@ -63,6 +63,14 @@ bool saveJsonFile(const fs::path& path, const T& input) {
 bool VengeApp::writeBaseAssetToPath(const AssetCatalogEntry& asset, const fs::path& destination) const {
     fs::create_directories(destination.parent_path());
     if (asset.type == "mp3") {
+        if (const auto bytes = baseAssetStore_.embeddedAudioBytes(asset.id); bytes.has_value()) {
+            std::ofstream stream(destination, std::ios::binary | std::ios::trunc);
+            if (!stream.is_open()) {
+                return false;
+            }
+            stream.write(reinterpret_cast<const char*>(bytes->data()), static_cast<std::streamsize>(bytes->size()));
+            return stream.good();
+        }
         const auto sourcePath = baseAssetStore_.externalBasePath(asset);
         if (!sourcePath.has_value()) {
             return false;

@@ -296,8 +296,18 @@ bool VengeApp::loadCatalog() {
 
     const fs::path catalogPath = dataDir_ / kCatalogFileName;
     if (!loadJsonFile(catalogPath, catalog_)) {
-        appendLog("Failed to load catalog.json.");
-        return false;
+        const auto embeddedCatalog = baseAssetStore_.embeddedCatalogBytes();
+        if (!embeddedCatalog.has_value()) {
+            appendLog("Failed to load catalog.json.");
+            return false;
+        }
+        try {
+            catalog_ = json::parse(std::string(reinterpret_cast<const char*>(embeddedCatalog->data()), embeddedCatalog->size())).get<std::vector<AssetCatalogEntry>>();
+            appendLog("Loaded embedded catalog from the EXE.");
+        } catch (const std::exception& ex) {
+            appendLog(std::string("Failed to parse embedded catalog: ") + ex.what());
+            return false;
+        }
     }
 
     for (std::size_t index = 0; index < catalog_.size(); ++index) {
@@ -928,7 +938,7 @@ std::string VengeApp::sourceDisplayName(const std::string& sourceId) const {
 bool VengeApp::isSourceAvailable(const AssetCatalogEntry& asset, const std::string& sourceId) const {
     if (sourceId == "base") {
         if (asset.type == "mp3") {
-            return baseAssetStore_.externalBasePath(asset).has_value();
+            return baseAssetStore_.hasEmbeddedAudio(asset.id) || baseAssetStore_.externalBasePath(asset).has_value();
         }
         return baseAssetStore_.hasEmbeddedTexture(asset.id);
     }
@@ -937,6 +947,11 @@ bool VengeApp::isSourceAvailable(const AssetCatalogEntry& asset, const std::stri
 
 std::optional<std::filesystem::path> VengeApp::resolveSourcePath(const AssetCatalogEntry& asset, const std::string& sourceId) const {
     if (sourceId == "base") {
+        if (asset.type == "mp3") {
+            if (const auto embedded = materializeEmbeddedBaseAudio(asset); embedded.has_value()) {
+                return embedded;
+            }
+        }
         return baseAssetStore_.externalBasePath(asset);
     }
 
@@ -952,6 +967,30 @@ std::optional<std::filesystem::path> VengeApp::resolveSourcePath(const AssetCata
         return std::nullopt;
     }
     return absolutePathFromRuntimeRelative(found->sourcePath);
+}
+
+std::optional<std::filesystem::path> VengeApp::materializeEmbeddedBaseAudio(const AssetCatalogEntry& asset) const {
+    if (asset.type != "mp3") {
+        return std::nullopt;
+    }
+    const auto bytes = baseAssetStore_.embeddedAudioBytes(asset.id);
+    if (!bytes.has_value()) {
+        return std::nullopt;
+    }
+
+    const fs::path cachePath = dataDir_ / "temp_audio" / asset.baseSourcePath;
+    fs::create_directories(cachePath.parent_path());
+    if (!fs::exists(cachePath) || fs::file_size(cachePath) != bytes->size()) {
+        std::ofstream stream(cachePath, std::ios::binary | std::ios::trunc);
+        if (!stream.is_open()) {
+            return std::nullopt;
+        }
+        stream.write(reinterpret_cast<const char*>(bytes->data()), static_cast<std::streamsize>(bytes->size()));
+        if (!stream.good()) {
+            return std::nullopt;
+        }
+    }
+    return cachePath;
 }
 
 std::string VengeApp::resolvedPreviewSourceForAsset(const AssetCatalogEntry& asset) const {
@@ -2438,38 +2477,50 @@ void VengeApp::renderEasyModdingTab() {
     for (const EasyModdingEntry* entry : visibleEntries) {
         longestLabelWidth = std::max(longestLabelWidth, ImGui::CalcTextSize(entry->title.c_str()).x);
     }
-    const float listWidth = std::clamp(longestLabelWidth + 90.0f, 260.0f, 360.0f);
-    const float listSpacing = 14.0f;
+    const float listWidth = std::clamp(longestLabelWidth + 120.0f, 300.0f, 420.0f);
     const float fullHeight = std::max(260.0f, ImGui::GetContentRegionAvail().y - 4.0f);
 
+    if (!ImGui::BeginTable("GroupsLayout", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoBordersInBody)) {
+        return;
+    }
+    ImGui::TableSetupColumn("Selector", ImGuiTableColumnFlags_WidthFixed, listWidth);
+    ImGui::TableSetupColumn("Details", ImGuiTableColumnFlags_WidthStretch, 0.0f);
+
+    ImGui::TableNextColumn();
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.04f, 0.20f, 0.25f, 0.84f));
-    ImGui::BeginChild("EasyGroupsPanel", ImVec2(listWidth, fullHeight), false);
+    ImGui::BeginChild("EasyGroupsPanel", ImVec2(0.0f, fullHeight), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
     ImGui::TextDisabled("Groups");
     ImGui::Dummy(ImVec2(0.0f, 6.0f));
-    for (const EasyModdingEntry* entry : visibleEntries) {
-        ImGui::PushID(entry->id.c_str());
-        const bool isSelected = selectedEntry->id == entry->id;
-        if (ImGui::Selectable(entry->title.c_str(), isSelected, 0, ImVec2(listWidth - 74.0f, 28.0f))) {
-            selectedEasyModdingEntryId_ = entry->id;
-            selectedEntry = entry;
-        }
-        ImGui::SameLine(listWidth - 60.0f);
-        if (ImGui::SmallButton("Add")) {
-            std::vector<std::string> assetIds;
-            assetIds.reserve(entry->assets.size());
-            for (const auto& note : entry->assets) {
-                assetIds.push_back(note.assetId);
+    if (ImGui::BeginTable("GroupsSelectorRows", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoBordersInBody)) {
+        ImGui::TableSetupColumn("GroupName", ImGuiTableColumnFlags_WidthStretch, 1.0f);
+        ImGui::TableSetupColumn("GroupAdd", ImGuiTableColumnFlags_WidthFixed, 52.0f);
+        for (const EasyModdingEntry* entry : visibleEntries) {
+            ImGui::PushID(entry->id.c_str());
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            const bool isSelected = selectedEntry->id == entry->id;
+            if (ImGui::Selectable(entry->title.c_str(), isSelected, 0, ImVec2(0.0f, 30.0f))) {
+                selectedEasyModdingEntryId_ = entry->id;
+                selectedEntry = entry;
             }
-            openGroupsAddFlow(entry->title, std::move(assetIds));
+            ImGui::TableNextColumn();
+            if (ImGui::SmallButton("Add")) {
+                std::vector<std::string> assetIds;
+                assetIds.reserve(entry->assets.size());
+                for (const auto& note : entry->assets) {
+                    assetIds.push_back(note.assetId);
+                }
+                openGroupsAddFlow(entry->title, std::move(assetIds));
+            }
+            ImGui::PopID();
         }
-        ImGui::PopID();
+        ImGui::EndTable();
     }
     ImGui::EndChild();
     ImGui::PopStyleColor();
 
-    ImGui::SameLine(0.0f, listSpacing);
-
-    ImGui::BeginChild("EasyDetailsPanel", ImVec2(0.0f, fullHeight), false);
+    ImGui::TableNextColumn();
+    ImGui::BeginChild("EasyDetailsPanel", ImVec2(0.0f, fullHeight), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
     ImGui::TextColored(ImVec4(0.93f, 0.90f, 0.80f, 1.0f), "%s", selectedEntry->title.c_str());
     ImGui::SameLine();
     ImGui::TextDisabled("[%s]", selectedEntry->badge.c_str());
@@ -2487,11 +2538,11 @@ void VengeApp::renderEasyModdingTab() {
 
     const float rowGap = 18.0f;
     const float imageGap = 14.0f;
-    const float detailsWidth = std::max(520.0f, ImGui::GetContentRegionAvail().x);
-    const float screenshotColumnWidth = std::clamp((detailsWidth - imageGap) * 0.58f, 360.0f, 860.0f);
-    const float baseColumnWidth = std::max(280.0f, detailsWidth - screenshotColumnWidth - imageGap);
+    const float detailsWidth = std::max(720.0f, ImGui::GetContentRegionAvail().x - 8.0f);
+    const float screenshotColumnWidth = std::clamp((detailsWidth - imageGap) * 0.63f, 420.0f, 980.0f);
+    const float baseColumnWidth = std::max(340.0f, detailsWidth - screenshotColumnWidth - imageGap);
     const float screenshotHeightCap = 220.0f;
-    const float baseHeightCap = 340.0f;
+    const float baseHeightCap = 230.0f;
 
     for (const auto& note : selectedEntry->assets) {
         const auto catalogIt = catalogById_.find(note.assetId);
@@ -2584,6 +2635,7 @@ void VengeApp::renderEasyModdingTab() {
     ImGui::TextDisabled("Ctrl + Right Click a screenshot or base texture to instantly load a white probe for that texture.");
     ImGui::TextDisabled("Reference PNG source folder: %s", easyModdingRefsDir_.string().c_str());
     ImGui::EndChild();
+    ImGui::EndTable();
 }
 
 void VengeApp::renderCatalogTab() {

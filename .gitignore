@@ -36,3 +36,6 @@ __pycache__/
 # CMake/Ninja local files if created outside /build
 CMakeUserPresets.json
 .cmake/
+
+# Local server helper
+/website/serve.py

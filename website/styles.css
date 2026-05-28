@@ -1,347 +1,195 @@
 :root {
-  --bg: #041f27;
-  --bg-deep: #02171d;
-  --card: rgba(7, 48, 59, 0.82);
-  --card-border: rgba(94, 170, 181, 0.14);
-  --text: #edf2e7;
-  --muted: #b8c5bf;
-  --soft: #86a5a0;
-  --accent: #ffb347;
-  --accent-strong: #ff914d;
-  --accent-shadow: rgba(255, 145, 77, 0.34);
-  --cyan: #4cd1c4;
-  --cyan-shadow: rgba(76, 209, 196, 0.28);
+  --bg: #0d0e11;
+  --text: #e6e8eb;
+  --text-muted: #8a8f98;
+  --card-bg: #14161b;
+  --border: #22252c;
+  --button-disabled-bg: #1d2027;
+  --button-disabled-text: #595e69;
+  --button-bg: #e6e8eb;
+  --button-text: #0d0e11;
+  --button-hover-bg: #ffffff;
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
   margin: 0;
-  min-height: 100%;
+  padding: 0;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Space Grotesk", sans-serif;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-code {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 0.95em;
-  color: var(--text);
-}
-
-.page-shell {
-  position: relative;
-  min-height: 100vh;
-  overflow: hidden;
-}
-
-.background-layer,
-.background-vignette {
-  position: absolute;
-  inset: 0;
-}
-
-.background-layer {
-  background:
-    linear-gradient(120deg, rgba(2, 22, 29, 0.86), rgba(4, 31, 39, 0.48)),
-    url("./background.png") center center / cover no-repeat;
-  transform: scale(1.03);
-}
-
-.background-vignette {
-  background:
-    radial-gradient(circle at 78% 24%, rgba(255, 179, 71, 0.22), transparent 28%),
-    radial-gradient(circle at 18% 26%, rgba(76, 209, 196, 0.14), transparent 24%),
-    linear-gradient(180deg, rgba(2, 12, 16, 0.18), rgba(2, 12, 16, 0.76));
-}
-
-.hero-layout {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(280px, 1.05fr) minmax(320px, 0.95fr);
-  gap: clamp(2rem, 4vw, 4.5rem);
-  align-items: center;
-  padding: clamp(2rem, 4vw, 4rem);
-}
-
-.brand-column,
-.download-column {
+  font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
   display: flex;
+  justify-content: center;
   align-items: center;
+  min-height: 100vh;
+  padding: 2rem 1.5rem;
 }
 
-.brand-column {
-  justify-content: flex-start;
+.reveal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg);
+  background-image: url("./background.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  mask-image: radial-gradient(
+    circle 240px at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    black 0%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle 240px at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    black 0%,
+    transparent 100%
+  );
+  opacity: 0.25; /* Keep it subtle and clean, not flashy */
+  transition: opacity 0.3s ease;
 }
 
-.download-column {
-  justify-content: flex-end;
+body:hover .reveal-bg {
+  opacity: 0.35;
 }
 
-.brand-lockup {
-  display: grid;
-  gap: 1.5rem;
-  max-width: 36rem;
+.container {
+  max-width: 440px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.brand {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 
 .brand-logo {
-  width: min(32rem, 78vw);
-  filter: drop-shadow(0 18px 44px rgba(0, 0, 0, 0.34));
+  height: 48px;
+  width: auto;
 }
 
-.brand-copy h1 {
-  margin: 0;
-  font-family: "Sora", sans-serif;
-  font-size: clamp(2.6rem, 6vw, 5rem);
-  line-height: 0.96;
-  letter-spacing: -0.06em;
+.brand h1 {
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
-.eyebrow {
-  margin: 0 0 1rem;
-  color: var(--cyan);
-  font-size: 0.86rem;
-  font-weight: 700;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-}
-
-.lede {
-  max-width: 33rem;
-  margin: 1.15rem 0 0;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.8vw, 1.18rem);
-  line-height: 1.68;
-}
-
-.brand-notes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  margin-top: 1.4rem;
-}
-
-.note-chip {
-  padding: 0.8rem 1rem;
-  border-radius: 999px;
-  background: rgba(3, 31, 38, 0.62);
-  border: 1px solid rgba(94, 170, 181, 0.18);
-  color: var(--muted);
-  font-size: 0.92rem;
+.tagline {
+  color: var(--text-muted);
+  font-size: 0.95rem;
 }
 
 .download-card {
-  width: min(31rem, 100%);
-  padding: clamp(1.6rem, 3vw, 2.4rem);
-  border-radius: 2rem;
-  background:
-    linear-gradient(180deg, rgba(7, 48, 59, 0.9), rgba(3, 28, 35, 0.92));
-  border: 1px solid var(--card-border);
-  box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(14px);
-}
-
-.panel-label {
-  margin: 0 0 0.8rem;
-  color: var(--cyan);
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .download-card h2 {
-  margin: 0;
-  font-family: "Sora", sans-serif;
-  font-size: clamp(2rem, 3vw, 3rem);
-  letter-spacing: -0.05em;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
-.panel-copy {
-  margin: 1rem 0 0;
-  color: var(--muted);
-  line-height: 1.7;
+.description {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
-.download-stack {
-  display: grid;
-  gap: 0.7rem;
-  justify-items: center;
-  margin: 2rem 0 1.6rem;
+.download-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
 }
 
 .download-button {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: min(100%, 18rem);
-  padding: 1rem 1.5rem;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-  color: #072129;
-  font-family: "Sora", sans-serif;
-  font-size: 1.08rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
   text-decoration: none;
-  overflow: hidden;
-  box-shadow:
-    0 16px 38px var(--accent-shadow),
-    0 0 0 0 rgba(255, 179, 71, 0.28);
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    filter 180ms ease;
+  background: var(--button-bg);
+  color: var(--button-text);
+  transition: background 0.15s ease, transform 0.1s ease;
+  cursor: pointer;
 }
 
-.download-button__glow {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(115deg, transparent 12%, rgba(255, 255, 255, 0.34) 42%, transparent 68%);
-  transform: translateX(-120%);
-  animation: shimmer 3.2s ease-in-out infinite;
+.download-button:hover {
+  background: var(--button-hover-bg);
 }
 
-.download-button__label {
-  position: relative;
-  z-index: 1;
-}
-
-.download-button:hover,
-.download-button:focus-visible {
-  transform: translateY(-2px) scale(1.01);
-  box-shadow:
-    0 22px 46px rgba(255, 145, 77, 0.42),
-    0 0 0 10px rgba(255, 179, 71, 0.09);
-  filter: saturate(1.08);
-}
-
-.download-button:focus-visible {
-  outline: 2px solid rgba(237, 242, 231, 0.72);
-  outline-offset: 4px;
+.download-button:active {
+  transform: scale(0.98);
 }
 
 .download-button.is-disabled {
-  background: linear-gradient(135deg, rgba(114, 137, 146, 0.48), rgba(84, 102, 110, 0.58));
-  color: rgba(237, 242, 231, 0.86);
-  box-shadow: none;
-  pointer-events: auto;
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled-text);
   cursor: not-allowed;
-}
-
-.download-button.is-disabled:hover,
-.download-button.is-disabled:focus-visible {
   transform: none;
-  box-shadow: none;
-  filter: none;
-  outline: none;
-}
-
-.download-button.is-disabled .download-button__glow {
-  opacity: 0.4;
 }
 
 .download-caption {
-  margin: 0;
-  color: var(--soft);
-  font-size: 0.92rem;
-  letter-spacing: 0.16em;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .meta-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 0.8rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
 }
 
 .meta-block {
-  display: grid;
-  gap: 0.32rem;
-  padding: 0.95rem 1rem;
-  border-radius: 1rem;
-  background: rgba(4, 31, 39, 0.64);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .meta-label {
-  color: var(--soft);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: 0.7rem;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
 }
 
 .meta-value {
+  font-size: 0.85rem;
+  font-family: monospace;
   color: var(--text);
-  font-size: 0.98rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .status-message {
-  margin: 1.2rem 0 0;
-  color: var(--soft);
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-@keyframes shimmer {
-  0%,
-  12% {
-    transform: translateX(-120%);
-  }
-  40%,
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-@media (max-width: 980px) {
-  .hero-layout {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
-  .download-column {
-    justify-content: flex-start;
-  }
-
-  .brand-logo {
-    width: min(26rem, 86vw);
-  }
-}
-
-@media (max-width: 640px) {
-  .hero-layout {
-    padding: 1.35rem;
-    gap: 1.6rem;
-  }
-
-  .download-card {
-    border-radius: 1.45rem;
-  }
-
-  .meta-row {
-    grid-template-columns: 1fr;
-  }
-
-  .download-button {
-    min-width: 100%;
-  }
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
 }

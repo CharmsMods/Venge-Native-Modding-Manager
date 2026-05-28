@@ -550,6 +550,7 @@ private:
     std::optional<std::pair<std::string, std::string>> parseAssetIdentityFromPath(const std::filesystem::path& path) const;
     std::optional<std::string> assetIdFromFolderAndFilename(const std::string& folder, const std::string& filename) const;
     bool writeWhiteProbeAssetToPath(const AssetCatalogEntry& asset, const std::filesystem::path& destination, IWICImagingFactory* factory) const;
+    std::optional<std::filesystem::path> materializeEmbeddedBaseAudio(const AssetCatalogEntry& asset) const;
 };
 
 }  // namespace venge
